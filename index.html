@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8">
+<title>Bon dia cada dia</title>
+<meta name="claude:search" content="Galeria de postals per felicitar i dir bon dia, bona nit o bones festes, en català i castellà. Les imatges canvien cada dia segons la data, l'estació i les festes. Es toca una imatge i s'envia. Greeting card gallery, good morning images, tarjetas de buenos días.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bon dia"><meta name="theme-color" content="#ffc629">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light;--ink:#2d1238;--sun:#ffc629;--send:#0b7a43}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:600 19px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:800 19px/1.2 Nunito,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:52px;touch-action:manipulation}
+:focus-visible{outline:4px solid #1c5fd4;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--sun);padding:18px max(16px,calc(50vw - 560px)) 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:400 clamp(34px,9vw,50px)/1.05 Lobster,cursive;margin:0}
+.lang{display:flex;background:#fff;border-radius:14px;padding:4px}
+.lang button{background:none;border-radius:11px;padding:0 14px;min-height:44px;font-size:17px}
+.lang [aria-pressed=true]{background:var(--ink);color:#fff}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px;padding:16px 0 18px}
+nav button:first-child{grid-column:1/-1}
+@media(min-width:800px){nav button:first-child{grid-column:auto}}
+nav button{background:#fff;border-radius:14px;padding:8px}
+nav [aria-pressed=true]{background:var(--ink);color:#fff}
+main{padding:20px max(16px,calc(50vw - 560px)) 40px}
+h2{font-size:24px;line-height:1.2;font-weight:800;margin:24px 0 12px}h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.grid button{padding:0;background:#eee3f2;border-radius:16px;overflow:hidden;aspect-ratio:1}
+.grid img{width:100%;height:100%;display:block}
+#more{display:block;width:100%;max-width:420px;margin:24px auto 0;background:var(--sun);border-radius:16px;min-height:62px}
+dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--ink);color:#fff}
+.v{height:100%;max-width:620px;margin:auto;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+#big{flex:0 1 auto;min-height:0;max-width:100%;object-fit:contain;border-radius:16px;aspect-ratio:1;align-self:center;-webkit-touch-callout:default}
+#send{background:#25c46b;color:#06250f;font-size:28px;min-height:80px;border-radius:20px;flex:none}
+#send:disabled{opacity:.5}
+#back{background:#fff;color:var(--ink);font-size:21px;min-height:60px;border-radius:20px;flex:none}
+#msg{margin:0;text-align:center;font-size:19px}
+</style></head><body>
+<header><div class="top"><h1 id="date"></h1><div class="lang" role="group" aria-label="Idioma / Lengua"><button id="l-ca" lang="ca">Català</button><button id="l-es" lang="es">Castellano</button></div></div><nav id="tabs"></nav></header>
+<main><div id="gal"></div><button id="more"></button></main>
+<dialog id="dlg"><div class="v"><img id="big" alt=""><p id="msg" role="status" hidden></p><button id="send"></button><button id="back"></button></div></dialog>
+<script src="assets.js"></script><script src="art.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+/* ---------- textos: cada entrada és [català, castellà] ---------- */
+const UI={send:['Envia','Enviar'],back:['Torna enrere','Volver'],more:['Més imatges','Más imágenes'],
+ hold:['Mantén el dit damunt la imatge per compartir-la o desar-la.','Mantén el dedo sobre la imagen para compartirla o guardarla.'],
+ saved:['Imatge desada. Ja la pots enviar.','Imagen guardada. Ya la puedes enviar.'],
+ tabs:{avui:['Avui','Hoy'],dia:['Bon dia','Buenos días'],nit:['Bona nit','Buenas noches'],festes:['Festes','Fiestas'],aniv:['Aniversari','Cumpleaños']}};
+const DAYS=[['diumenge','domingo'],['dilluns','lunes'],['dimarts','martes'],['dimecres','miércoles'],['dijous','jueves'],['divendres','viernes'],['dissabte','sábado']];
+const SUB=[['Que tinguis un dia preciós','Que tengas un día precioso'],['Comença el dia amb un somriure','Empieza el día con una sonrisa'],['Una abraçada ben forta','Un abrazo muy fuerte'],['Que no et falti mai l’alegria','Que nunca te falte la alegría'],['Avui serà un gran dia','Hoy será un gran día'],['Cuida’t molt i gaudeix del dia','Cuídate mucho y disfruta del día'],['Salut i alegria!','¡Salud y alegría!'],['Un petó ben gros','Un beso muy grande'],['Et desitjo un dia ple de coses boniques','Te deseo un día lleno de cosas bonitas'],['Avui és un bon dia per ser feliç','Hoy es un buen día para ser feliz'],['Pensant en tu','Pensando en ti'],['Que tot et vagi molt bé','Que todo te vaya muy bien']];
+const SEAS=[[['Abriga’t bé, que fa fred!','¡Abrígate bien, que hace frío!'],['Bon hivern!','¡Feliz invierno!']],[['Ja és primavera!','¡Ya es primavera!'],['Que el dia et floreixi','Que el día te florezca']],[['Bon estiu!','¡Feliz verano!'],['Gaudeix del sol i de l’estiu','Disfruta del sol y del verano']],[['Bona tardor!','¡Feliz otoño!'],['Un dia de colors de tardor','Un día con colores de otoño']]];
+const NIT=[['Que descansis','Que descanses'],['Dolços somnis','Dulces sueños'],['Fins demà!','¡Hasta mañana!'],['Que somiïs coses boniques','Que sueñes cosas bonitas'],['Una abraçada abans d’anar a dormir','Un abrazo antes de ir a dormir'],['Demà serà un altre gran dia','Mañana será otro gran día']];
+const ANIV=[['Que en facis molts més','Que cumplas muchos más'],['Que tinguis un dia molt especial','Que tengas un día muy especial'],['Una abraçada enorme','Un abrazo enorme'],['Salut i felicitat!','¡Salud y felicidad!'],['Gaudeix molt del teu dia','Disfruta mucho de tu día']];
+/* ---------- calendari ---------- */
+const D=(y,m,d)=>new Date(y,m-1,d,12), add=(d,n)=>D(d.getFullYear(),d.getMonth()+1,d.getDate()+n);
+const easter=y=>{const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return D(y,n/31|0,n%31+1)};
+/* [nom, data, dies abans, dies després, escenes, títols, subtítols] */
+const feasts=y=>{const p=easter(y),m1=D(y,5,1),mare=add(m1,(7-m1.getDay())%7);return [
+ [['Any nou','Año nuevo'],D(y,1,1),5,3,[...GR.any,'focs','cava','raim'],[['Bon any '+y+'!','¡Feliz '+y+'!'],['Feliç any nou!','¡Feliz año nuevo!'],['Bon any nou!','¡Próspero año nuevo!']],[['Salut, amor i alegria','Salud, amor y alegría'],['Que se’t compleixin tots els desitjos','Que se cumplan todos tus deseos'],['Els millors desitjos per al '+y,'Los mejores deseos para el '+y],['Que sigui un any ple de bons moments','Que sea un año lleno de buenos momentos']]],
+ [['Reis','Reyes'],D(y,1,6),2,0,[...GR.reis,'reis'],[['Bons Reis!','¡Felices Reyes!'],['Ja venen els Reis!','¡Ya vienen los Reyes!']],[['Que et portin salut i alegria','Que te traigan salud y alegría'],['Que et portin tot el que desitges','Que te traigan todo lo que deseas']]],
+ [['Sant Valentí','San Valentín'],D(y,2,14),1,0,[...GR.val,'cors'],[['Feliç Sant Valentí!','¡Feliz San Valentín!']],[['T’estimo molt','Te quiero mucho'],['Amb tot el meu afecte','Con todo mi cariño']]],
+ [['Carnaval','Carnaval'],add(p,-47),5,0,[...GR.carn,'carnaval'],[['Bon Carnaval!','¡Feliz Carnaval!']],[['Disfressa’t i riu molt!','¡Disfrázate y ríe mucho!'],['Que no falti la gresca!','¡Que no falte la fiesta!']]],
+ [['Dia del pare','Día del padre'],D(y,3,19),1,0,[...GR.pare,'sol'],[['Feliç dia del pare!','¡Feliz día del padre!'],['Feliç Sant Josep!','¡Feliz San José!']],[['Una abraçada ben forta','Un abrazo muy fuerte'],['Que passis un dia molt bonic','Que pases un día muy bonito']]],
+ [['Pasqua','Pascua'],p,3,1,[...GR.pasq,'pasqua'],[['Bona Pasqua!','¡Feliz Pascua!'],['Bones festes de Pasqua!','¡Felices fiestas de Pascua!']],[['Que tinguis una mona ben dolça','Que la disfrutes con los tuyos'],['Alegria per a tota la família','Alegría para toda la familia']]],
+ [['Sant Jordi','Sant Jordi'],D(y,4,23),2,0,[...GR.jordi,'rosa'],[['Feliç Sant Jordi!','¡Feliz Sant Jordi!'],['Bona diada de Sant Jordi!','¡Feliz día de Sant Jordi!']],[['Una rosa per a tu','Una rosa para ti'],['Roses, llibres i estima','Rosas, libros y cariño']]],
+ [['Dia de la mare','Día de la madre'],mare,1,0,[...GR.mare,'flors','cors'],[['Feliç dia de la mare!','¡Feliz día de la madre!']],[['Amb tot l’amor del món','Con todo el amor del mundo'],['Gràcies per tant','Gracias por tanto']]],
+ [['Sant Joan','San Juan'],D(y,6,24),2,0,[...GR.joan,'foguera','focs'],[['Bona revetlla!','¡Feliz verbena!'],['Bon Sant Joan!','¡Feliz San Juan!']],[['Foc, coca i alegria','Fuego, coca y alegría'],['Que tinguis una nit màgica','Que tengas una noche mágica']]],
+ [['Diada','Diada'],D(y,9,11),1,0,[...GR.diada,'senyera'],[['Bona Diada!','¡Feliz Diada!']],[['Una abraçada ben forta','Un abrazo muy fuerte'],['Que passis un bon dia','Que pases un buen día']]],
+ [['Castanyada','Castañada'],D(y,10,31),2,1,[...GR.cast,'castanyes'],[['Bona Castanyada!','¡Feliz Castañada!']],[['Castanyes, panellets i bona companyia','Castañas, panellets y buena compañía'],['Que siguin ben calentes!','¡Que estén bien calentitas!']]],
+ [['Nadal','Navidad'],D(y,12,25),10,0,[...GR.nadal,'arbre','boles','tio'],[['Bon Nadal!','¡Feliz Navidad!'],['Bones festes!','¡Felices fiestas!']],[['Pau, amor i alegria','Paz, amor y alegría'],['Per a tu i tota la família','Para ti y toda tu familia'],['Que la felicitat ompli casa teva','Que la felicidad llene tu casa'],['Amb els millors desitjos','Con los mejores deseos']]],
+ [['Sant Esteve','San Esteban'],D(y,12,26),0,0,[...GR.nadal,'arbre','boles'],[['Bon Sant Esteve!','¡Feliz San Esteban!']],[['Bon profit amb els canelons!','¡Que aproveche con los canelones!'],['Per a tu i tota la família','Para ti y toda tu familia']]]
+].map(([name,date,b,a,sc,h,s])=>({name,date,from:add(date,-b),to:add(date,a),sc,h,s}))};
+const season=d=>{const k=(d.getMonth()+1)*100+d.getDate();return k<320||k>=1221?0:k<621?1:k<923?2:3};
+/* ---------- tria de postals ---------- */
+const DAY=()=>[...GR.dia,'sol','mar','flors','cafe','muntanya','globus','ocells'].filter(k=>!SEA[k]||SEA[k].includes(season(now)));
+let now=new Date(),lg=0,tab='avui',extra=0,run=0;
+try{lg=+localStorage.getItem('idioma')||0}catch{}
+const key=()=>now.toDateString();
+const shuf=(r,l)=>{l=[...l];for(let i=l.length;i-->1;){const j=r()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+const make=(tag,n,sc,hs,ss,off,yr)=>{const day=Math.round(D(now.getFullYear(),now.getMonth()+1,now.getDate())/864e5),r=rnd(day*7+tag*131+off*977),deck=shuf(rnd(tag*977+11),sc);n=Math.min(n,deck.length);const st=(day+off)*n;let b=[],d=[];return Array.from({length:n},(_,i)=>{if(!b.length)b=shuf(r,ss);if(!d.length)d=shuf(r,hs);return{sc:deck[(st+i)%deck.length],h:d.pop(),s:b.pop(),seed:r()*1e9|0,season:season(now),yr}})};
+const mDay=(n,o)=>{const[a,b]=DAYS[now.getDay()],w=now.getDay();const h=[['Bon dia!','¡Buenos días!'],['Bon dia!','¡Buenos días!'],['Molt bon dia!','¡Muy buenos días!'],[`Bon ${a}!`,`¡Feliz ${b}!`]];if(w==5||w==6)h.push(['Bon cap de setmana!','¡Buen fin de semana!']);return make(1,n,DAY(),h,[...SUB,...SEAS[season(now)]],o)};
+const mNit=(n,o)=>make(2,n,[...GR.nit,'nit','lluna'],[['Bona nit!','¡Buenas noches!']],NIT,o);
+const mF=(f,n,o)=>make(f.date.getMonth()*40+f.date.getDate()+10,n,f.sc,f.h,f.s,o,f.date.getFullYear());
+const all=()=>{const y=now.getFullYear();return[...feasts(y),...feasts(y+1)]};
+const sections=()=>{const o=extra,t=D(now.getFullYear(),now.getMonth()+1,now.getDate());
+ if(tab=='dia')return[[null,mDay(12,o)]];if(tab=='nit')return[[null,mNit(8,o)]];
+ if(tab=='aniv')return[[null,make(3,8,[...GR.aniv,'pastis','globusfesta'],[['Per molts anys!','¡Feliz cumpleaños!'],['Moltes felicitats!','¡Muchas felicidades!']],ANIV,o)]];
+ if(tab=='festes')return all().filter(f=>f.to>=t).sort((a,b)=>a.date-b.date).slice(0,5).map(f=>[f.name.map((n,i)=>`${n}, ${fmt(f.date,i,{day:'numeric',month:'long'})}`),mF(f,4,o)]);
+ const out=all().filter(f=>f.from<=t&&f.to>=t).sort((a,b)=>Math.abs(a.date-t)-Math.abs(b.date-t)).map(f=>[f.name,mF(f,8,o)]);
+ const nit=[UI.tabs.nit,mNit(4,o)],dia=[UI.tabs.dia,mDay(out.length?8:12,o)];return now.getHours()>=20?[...out,nit,dia]:[...out,dia]};
+const fmt=(d,i,o)=>new Intl.DateTimeFormat(i?'es-ES':'ca-ES',o).format(d);
+/* ---------- pantalla ---------- */
+const tick=()=>new Promise(r=>setTimeout(r));
+const show=async()=>{const me=++run;document.documentElement.lang=lg?'es':'ca';const s=fmt(now,lg,{weekday:'long',day:'numeric',month:'long'});$('date').textContent=s[0].toUpperCase()+s.slice(1);
+ $('l-ca').setAttribute('aria-pressed',!lg);$('l-es').setAttribute('aria-pressed',!!lg);
+ $('tabs').innerHTML=Object.entries(UI.tabs).map(([k,v])=>`<button id="t-${k}" aria-pressed="${k==tab}">${v[lg]}</button>`).join('');
+ for(const k in UI.tabs)$('t-'+k).onclick=()=>{tab=k;extra=0;show()};
+ $('more').textContent=UI.more[lg];$('send').textContent=UI.send[lg];$('back').textContent=UI.back[lg];
+ const jobs=[];$('gal').replaceChildren(...sections().flatMap(([t,cards])=>{const g=document.createElement('div');g.className='grid';for(const k of cards){const b=document.createElement('button');b.setAttribute('aria-label',k.h[lg]+' '+k.s[lg]);b.onclick=()=>open(k);g.append(b);jobs.push([b,k])}if(!t)return[g];const h=document.createElement('h2');h.textContent=t[lg];return[h,g]}));
+ await ready;for(const[b,k]of jobs){if(me!=run)return;const i=new Image;i.alt='';i.src=draw(k,480,lg).toDataURL('image/jpeg',.85);b.replaceChildren(i);await tick()}};
+/* ---------- enviar ---------- */
+let file=null,dl=null,opened=0;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+const say=t=>{$('msg').textContent=t?t[lg]:'';$('msg').hidden=!t};
+const open=k=>{const me=++opened;file=null;say();$('send').disabled=true;const v=draw(k,1080,lg);$('big').src=v.toDataURL('image/jpeg',.92);$('big').alt=k.h[lg]+' '+k.s[lg];if(!$('dlg').open)$('dlg').showModal();
+ v.toBlob(b=>{if(me!=opened)return;file=new File([b],'postal.jpg',{type:'image/jpeg'});$('send').disabled=false},'image/jpeg',.92)};
+$('send').onclick=async()=>{if(!file)return;try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name=='AbortError')return}
+ try{if(dl){await dl.save({filename:'postal.jpg',data:file});say(UI.saved);return}}catch{}
+ if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='postal.jpg';a.click();say(UI.saved);return}say(UI.hold)};
+$('back').onclick=()=>$('dlg').close();
+$('more').onclick=()=>{extra++;show();scrollTo({top:0})};
+for(const[i,n]of[['l-ca',0],['l-es',1]])$(i).onclick=()=>{lg=n;try{localStorage.setItem('idioma',n)}catch{}show()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const k=key();now=new Date();if(k!=key()){extra=0;show()}});
+const ready=Promise.race([Promise.all([loadArt(),...['90px Lobster','800 40px Nunito','90px "Great Vibes"','90px Pacifico','700 90px "Dancing Script"','90px "Kaushan Script"','90px "Berkshire Swash"','90px Courgette','700 40px "Playfair Display"'].map(f=>document.fonts.load(f,'Bon¡ç'))]),new Promise(r=>setTimeout(r,8000))]).catch(()=>{});
+show();
+/*T*/
+}
+</script>
+<script>navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>
+</body></html>

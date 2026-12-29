@@ -1,0 +1,6 @@
+Objectes 3D: Fluent Emoji, (c) Microsoft Corporation, llicencia MIT.
+https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
+
+Lletres: Lobster, Nunito, Great Vibes, Pacifico, Dancing Script, Kaushan Script,
+Berkshire Swash, Courgette i Playfair Display, llicencia SIL Open Font License 1.1.
+https://openfontlicense.org
