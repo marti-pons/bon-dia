@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ca"><head><meta charset="utf-8">
 <title>Bon dia cada dia</title>
-<meta name="claude:search" content="Galeria de postals per felicitar i dir bon dia, bona nit o bones festes, en català i castellà. Les imatges canvien cada dia segons la data, l'estació i les festes. Es toca una imatge i s'envia. Greeting card gallery, good morning images, tarjetas de buenos días.">
+<meta name="description" content="Postals per dir bon dia, bona nit o felicitar les festes, en català i castellà. Canvien cada dia i no tenen anuncis.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://marti-pons.github.io/bon-dia/"><meta property="og:title" content="Bon dia cada dia"><meta property="og:description" content="Postals per dir bon dia, bona nit o felicitar les festes. Sense anuncis."><meta property="og:image" content="https://marti-pons.github.io/bon-dia/icon-512.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bon dia"><meta name="theme-color" content="#ffc629">
 <link rel="stylesheet" href="fonts.css">
@@ -31,6 +32,7 @@ h2{font-size:24px;line-height:1.2;font-weight:800;margin:24px 0 12px}h2:first-ch
 .grid button{padding:0;background:#eee3f2;border-radius:16px;overflow:hidden;aspect-ratio:1}
 .grid img{width:100%;height:100%;display:block}
 #more{display:block;width:100%;max-width:420px;margin:24px auto 0;background:var(--sun);border-radius:16px;min-height:62px}
+#install{display:block;width:100%;max-width:420px;margin:0 auto 20px;background:var(--send);color:#fff;border-radius:16px;min-height:62px}
 dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--ink);color:#fff}
 .v{height:100%;max-width:620px;margin:auto;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:14px}
 #big{flex:0 1 auto;min-height:0;max-width:100%;object-fit:contain;border-radius:16px;aspect-ratio:1;align-self:center;-webkit-touch-callout:default}
@@ -40,14 +42,14 @@ dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
 #msg{margin:0;text-align:center;font-size:19px}
 </style></head><body>
 <header><div class="top"><h1 id="date"></h1><div class="lang" role="group" aria-label="Idioma / Lengua"><button id="l-ca" lang="ca">Català</button><button id="l-es" lang="es">Castellano</button></div></div><nav id="tabs"></nav></header>
-<main><div id="gal"></div><button id="more"></button></main>
+<main><button id="install" hidden></button><div id="gal"></div><button id="more"></button></main>
 <dialog id="dlg"><div class="v"><img id="big" alt=""><p id="msg" role="status" hidden></p><button id="send"></button><button id="back"></button></div></dialog>
 <script src="assets.js"></script><script src="art.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 /* ---------- textos: cada entrada és [català, castellà] ---------- */
-const UI={send:['Envia','Enviar'],back:['Torna enrere','Volver'],more:['Més imatges','Más imágenes'],
+const UI={send:['Envia','Enviar'],back:['Torna enrere','Volver'],more:['Més imatges','Más imágenes'],install:['Instal·la l’app','Instalar la app'],
  hold:['Mantén el dit damunt la imatge per compartir-la o desar-la.','Mantén el dedo sobre la imagen para compartirla o guardarla.'],
  saved:['Imatge desada. Ja la pots enviar.','Imagen guardada. Ya la puedes enviar.'],
  tabs:{avui:['Avui','Hoy'],dia:['Bon dia','Buenos días'],nit:['Bona nit','Buenas noches'],festes:['Festes','Fiestas'],aniv:['Aniversari','Cumpleaños']}};
@@ -100,9 +102,14 @@ const show=async()=>{const me=++run;document.documentElement.lang=lg?'es':'ca';c
  $('l-ca').setAttribute('aria-pressed',!lg);$('l-es').setAttribute('aria-pressed',!!lg);
  $('tabs').innerHTML=Object.entries(UI.tabs).map(([k,v])=>`<button id="t-${k}" aria-pressed="${k==tab}">${v[lg]}</button>`).join('');
  for(const k in UI.tabs)$('t-'+k).onclick=()=>{tab=k;extra=0;show()};
- $('more').textContent=UI.more[lg];$('send').textContent=UI.send[lg];$('back').textContent=UI.back[lg];
+ $('more').textContent=UI.more[lg];$('install').textContent=UI.install[lg];$('send').textContent=UI.send[lg];$('back').textContent=UI.back[lg];
  const jobs=[];$('gal').replaceChildren(...sections().flatMap(([t,cards])=>{const g=document.createElement('div');g.className='grid';for(const k of cards){const b=document.createElement('button');b.setAttribute('aria-label',k.h[lg]+' '+k.s[lg]);b.onclick=()=>open(k);g.append(b);jobs.push([b,k])}if(!t)return[g];const h=document.createElement('h2');h.textContent=t[lg];return[h,g]}));
  await ready;for(const[b,k]of jobs){if(me!=run)return;const i=new Image;i.alt='';i.src=draw(k,480,lg).toDataURL('image/jpeg',.85);b.replaceChildren(i);await tick()}};
+/* ---------- instal·lar: el botó només surt si el navegador ho permet ---------- */
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+addEventListener('appinstalled',()=>{ask=null;$('install').hidden=true});
+$('install').onclick=()=>{const e=ask;ask=null;$('install').hidden=true;e?.prompt()};
 /* ---------- enviar ---------- */
 let file=null,dl=null,opened=0;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
 const say=t=>{$('msg').textContent=t?t[lg]:'';$('msg').hidden=!t};
