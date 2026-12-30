@@ -4,8 +4,6 @@ Galeria de postals per dir bon dia, bona nit o felicitar les festes, en català 
 
 **[Obre l'app](https://marti-pons.github.io/bon-dia/)**
 
-Va néixer per a la meva àvia, que cada dia envia imatges de bon dia a les amigues: obrir, tocar una imatge i enviar-la.
-
 ## Què fa
 
 - Les imatges canvien cada dia segons la data, l'estació i el calendari de festes.
